@@ -1,0 +1,39 @@
+#!/bin/bash
+# Slurm job for laminar_preproc_steps0to4.py on the DCCN cluster.
+# Submit with:   sbatch job.txt
+# Check status:  squeue -u $USER
+# Cancel:        scancel <jobid>
+
+#SBATCH --job-name=laminar_preproc
+#SBATCH --partition=batch
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=8GB
+#SBATCH --time=0-02:00:00
+#SBATCH --output=laminar_preproc_%j.out
+#SBATCH --error=laminar_preproc_%j.err
+#SBATCH --mail-type=END,FAIL
+
+# ---- edit these ---------------------------------------------------------------
+SCRIPT_DIR=/project/2426178.01/7T_fMRI/pilot_7T/analysis  # folder containing laminar_preproc_steps0to4.py
+STEPS=split,mc,strip                            # which steps to run
+# -------------------------------------------------------------------------------
+
+set -e
+
+# Software (check the exact module names with:  module avail fsl freesurfer afni anaconda)
+module load fsl/6.0.6
+module load freesurfer/8.0.0
+module load afni/2022
+module load anaconda3
+
+source activate laminar
+
+echo "Job ${SLURM_JOB_ID} on $(hostname), started $(date)"
+echo "python: $(which python)  fsl: $(which mcflirt)  synthstrip: $(which mri_synthstrip)"
+
+cd "$SCRIPT_DIR"
+python laminar_preproc_steps0to4.py --steps "$STEPS"
+
+echo "Finished $(date)"
