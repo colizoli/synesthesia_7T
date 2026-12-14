@@ -1,0 +1,3685 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>JSON sidecar overview</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  :root { --fg:#1f2328; --muted:#59636e; --bg:#ffffff; --line:#d1d9e0; --head:#f6f8fa; --accent:#0b5cad; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; font:15px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--fg); background:var(--bg); max-width:none; padding:0; }
+  #TOC { position:fixed; top:0; left:0; bottom:0; width:290px; overflow-y:auto; padding:20px 16px; background:var(--head); border-right:1px solid var(--line); font-size:13.5px; }
+  #TOC::before { content:"Contents"; display:block; font-weight:600; margin-bottom:8px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; font-size:12px; }
+  #TOC ul { list-style:none; padding-left:12px; margin:0; }
+  #TOC > ul { padding-left:0; }
+  #TOC > ul > li { margin-top:8px; }
+  #TOC > ul > li > a { font-weight:600; }
+  #TOC a { color:var(--fg); text-decoration:none; display:block; padding:1px 0; }
+  #TOC a:hover { color:var(--accent); }
+  main, header#title-block-header, body > section, .content { margin-left:290px; }
+  header#title-block-header { padding:28px 48px 0; }
+  header#title-block-header .subtitle { color:var(--muted); margin-top:-8px; }
+  .doc { margin-left:290px; padding:8px 48px 24px; border-bottom:3px solid var(--line); max-width:1250px; }
+  h1 { font-size:26px; border-bottom:1px solid var(--line); padding-bottom:6px; margin-top:28px; }
+  h2 { font-size:20px; margin-top:28px; }
+  h3 { font-size:16.5px; margin-top:22px; }
+  a { color:var(--accent); }
+  table { border-collapse:collapse; margin:12px 0 18px; font-size:13.5px; display:block; overflow-x:auto; max-width:100%; }
+  th, td { border:1px solid var(--line); padding:5px 9px; vertical-align:top; text-align:left; }
+  th { background:var(--head); font-weight:600; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  code { font-family:Consolas, "SFMono-Regular", monospace; font-size:12.5px; background:#eff1f3; padding:1px 4px; border-radius:4px; }
+  blockquote { margin:12px 0; padding:8px 14px; border-left:4px solid #d4a72c; background:#fff8e5; color:#3b2e00; }
+  blockquote p { margin:4px 0; }
+  @media (max-width: 900px) { #TOC { position:static; width:auto; border-right:none; } main, header#title-block-header, .content { margin-left:0; } .doc { margin-left:0; padding:8px 16px; } }
+  @media print { #TOC { display:none; } main, header#title-block-header, .content { margin-left:0; } .doc { margin-left:0; page-break-after:always; } }
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">JSON sidecar overview: synesthesia 7T fMRI</h1>
+<p class="subtitle">All json_files/docs combined, generated
+2026-12-14</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#json-sidecar-overview-synesthesia-7t-fmri-pilot-controls"
+id="toc-json-sidecar-overview-synesthesia-7t-fmri-pilot-controls">JSON
+sidecar overview: synesthesia 7T fMRI (pilot controls)</a>
+<ul>
+<li><a href="#documents-in-this-folder"
+id="toc-documents-in-this-folder">Documents in this folder</a></li>
+<li><a href="#scanner-and-study-identical-in-all-files"
+id="toc-scanner-and-study-identical-in-all-files">Scanner and study
+(identical in all files)</a></li>
+<li><a href="#subjects-and-file-inventory"
+id="toc-subjects-and-file-inventory">Subjects and file
+inventory</a></li>
+<li><a href="#filename-conventions-dcm2niix"
+id="toc-filename-conventions-dcm2niix">Filename conventions
+(dcm2niix)</a></li>
+<li><a href="#session-timeline-from-acquisitiontime"
+id="toc-session-timeline-from-acquisitiontime">Session timeline (from
+<code>AcquisitionTime</code>)</a></li>
+</ul></li>
+<li><a href="#functional-3d-epi-bold-runs-3depi_fmri_vpf_appa_..."
+id="toc-functional-3d-epi-bold-runs-3depi_fmri_vpf_appa_...">01:
+Functional 3D-EPI BOLD runs
+(<code>3depi_fmri_VPF_{AP,PA}_...</code>)</a>
+<ul>
+<li><a href="#what-these-files-are" id="toc-what-these-files-are">What
+these files are</a></li>
+<li><a href="#acquisition-parameters"
+id="toc-acquisition-parameters">Acquisition parameters</a></li>
+<li><a href="#run-level-metadata-differences"
+id="toc-run-level-metadata-differences">Run-level metadata
+differences</a></li>
+<li><a href="#use-in-preprocessing-and-analysis"
+id="toc-use-in-preprocessing-and-analysis">Use in preprocessing and
+analysis</a></li>
+</ul></li>
+<li><a
+href="#t1-weighted-inversion-recovery-3d-epi-vpf_3depi_ir_t1w_p9mm_"
+id="toc-t1-weighted-inversion-recovery-3d-epi-vpf_3depi_ir_t1w_p9mm_">02:
+T1-weighted inversion-recovery 3D-EPI
+(<code>VPF_3depi_IR_T1w_p9mm_*</code>)</a>
+<ul>
+<li><a href="#what-these-files-are-1"
+id="toc-what-these-files-are-1">What these files are</a></li>
+<li><a href="#acquisition-parameters-1"
+id="toc-acquisition-parameters-1">Acquisition parameters</a></li>
+<li><a href="#use-in-preprocessing-and-analysis-1"
+id="toc-use-in-preprocessing-and-analysis-1">Use in preprocessing and
+analysis</a></li>
+</ul></li>
+<li><a href="#mp2rage-anatomy-mp2rage_fatnavs_0.75iso_456"
+id="toc-mp2rage-anatomy-mp2rage_fatnavs_0.75iso_456">03: MP2RAGE anatomy
+(<code>MP2RAGE_fatnavs_0.75iso_{4,5,6}</code>)</a>
+<ul>
+<li><a href="#what-these-files-are-2"
+id="toc-what-these-files-are-2">What these files are</a></li>
+<li><a href="#acquisition-parameters-2"
+id="toc-acquisition-parameters-2">Acquisition parameters</a></li>
+<li><a href="#use-in-preprocessing-and-analysis-2"
+id="toc-use-in-preprocessing-and-analysis-2">Use in preprocessing and
+analysis</a></li>
+</ul></li>
+<li><a href="#b1-transmit-field-maps-tfl_b1map_-and-3dream_b1_"
+id="toc-b1-transmit-field-maps-tfl_b1map_-and-3dream_b1_">04: B1+
+(transmit field) maps: <code>tfl_b1map_*</code> and
+<code>3Dream_B1_*</code></a>
+<ul>
+<li><a href="#a.-siemens-tfl_b1map-series-23-start-of-session"
+id="toc-a.-siemens-tfl_b1map-series-23-start-of-session">A. Siemens
+<code>tfl_b1map</code> (series 2–3, start of session)</a></li>
+<li><a href="#b.-3dream-series-3338-sub-01-1722-sub-02-end-of-session"
+id="toc-b.-3dream-series-3338-sub-01-1722-sub-02-end-of-session">B.
+<code>3DREAM</code> (series 33–38 sub-01; 17–22 sub-02, end of
+session)</a></li>
+<li><a href="#use-in-preprocessing-and-analysis-3"
+id="toc-use-in-preprocessing-and-analysis-3">Use in preprocessing and
+analysis</a></li>
+</ul></li>
+<li><a href="#b0-field-map-gre_field_mapping_n_e2_ph"
+id="toc-b0-field-map-gre_field_mapping_n_e2_ph">05: B0 field map
+(<code>gre_field_mapping_&lt;N&gt;_e2_ph</code>)</a>
+<ul>
+<li><a href="#what-this-file-is" id="toc-what-this-file-is">What this
+file is</a></li>
+<li><a href="#acquisition-parameters-3"
+id="toc-acquisition-parameters-3">Acquisition parameters</a></li>
+<li><a href="#missing-companion-files"
+id="toc-missing-companion-files">Missing companion files</a></li>
+<li><a href="#use-in-preprocessing-and-analysis-4"
+id="toc-use-in-preprocessing-and-analysis-4">Use in preprocessing and
+analysis</a></li>
+</ul></li>
+<li><a href="#localizer-localizer_1_i0000123"
+id="toc-localizer-localizer_1_i0000123">06: Localizer
+(<code>localizer_1_i0000{1,2,3}</code>)</a>
+<ul>
+<li><a href="#what-these-files-are-3"
+id="toc-what-these-files-are-3">What these files are</a></li>
+<li><a href="#acquisition-parameters-4"
+id="toc-acquisition-parameters-4">Acquisition parameters</a></li>
+<li><a href="#use" id="toc-use">Use</a></li>
+</ul></li>
+<li><a href="#json-field-glossary" id="toc-json-field-glossary">07: JSON
+field glossary</a>
+<ul>
+<li><a href="#scanner-site-and-study"
+id="toc-scanner-site-and-study">Scanner, site and study</a></li>
+<li><a href="#series-identification"
+id="toc-series-identification">Series identification</a></li>
+<li><a href="#sequence-and-contrast"
+id="toc-sequence-and-contrast">Sequence and contrast</a></li>
+<li><a href="#geometry-and-resolution"
+id="toc-geometry-and-resolution">Geometry and resolution</a></li>
+<li><a href="#readout-timing-distortion-correction"
+id="toc-readout-timing-distortion-correction">Readout timing (distortion
+correction)</a></li>
+<li><a href="#parallel-imaging-and-coil"
+id="toc-parallel-imaging-and-coil">Parallel imaging and coil</a></li>
+<li><a href="#transmit-and-shim" id="toc-transmit-and-shim">Transmit and
+shim</a></li>
+</ul></li>
+<li><a href="#preprocessing-roadmap-bids-mapping-and-qa-flags"
+id="toc-preprocessing-roadmap-bids-mapping-and-qa-flags">08:
+Preprocessing roadmap, BIDS mapping and QA flags</a>
+<ul>
+<li><a href="#how-each-file-type-feeds-the-pipeline"
+id="toc-how-each-file-type-feeds-the-pipeline">1. How each file type
+feeds the pipeline</a></li>
+<li><a href="#suggested-bids-mapping" id="toc-suggested-bids-mapping">2.
+Suggested BIDS mapping</a></li>
+<li><a href="#qa-flags-found-in-the-metadata"
+id="toc-qa-flags-found-in-the-metadata">3. QA flags found in the
+metadata</a></li>
+<li><a href="#topup-fieldmap-parameter-cheat-sheet"
+id="toc-topup-fieldmap-parameter-cheat-sheet">4. TOPUP / fieldmap
+parameter cheat-sheet</a></li>
+</ul></li>
+</ul>
+</nav>
+<div id="README" class="doc">
+<h1 id="json-sidecar-overview-synesthesia-7t-fmri-pilot-controls">JSON
+sidecar overview: synesthesia 7T fMRI (pilot controls)</h1>
+<p>This folder documents the 70 JSON sidecar files in
+<code>json_files/</code>. dcm2niix (v1.0.20260416) wrote them when it
+converted the DICOMs to NIfTI. Each JSON holds the acquisition metadata
+for one NIfTI image: the sequence, its timing, geometry, acceleration
+and coil settings.</p>
+<blockquote>
+<p>Scope: these documents were built <strong>only from the JSON
+files</strong>. The NIfTI images in <code>data/</code> were not opened,
+so anything that depends on image content, such as the number of volumes
+per run or voxel sizes along every axis, is marked <em>inferred</em> or
+<em>to verify</em>.</p>
+</blockquote>
+<h2 id="documents-in-this-folder">Documents in this folder</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#README">README.md</a></td>
+<td>This overview: scanner, inventory, naming, session timeline</td>
+</tr>
+<tr>
+<td><a
+href="#01_functional_3depi_fmri">01_functional_3depi_fmri.md</a></td>
+<td>Main BOLD fMRI runs (3D-EPI, AP and PA, magnitude and phase)</td>
+</tr>
+<tr>
+<td><a
+href="#02_epi_t1w_inversion_recovery">02_epi_t1w_inversion_recovery.md</a></td>
+<td>Distortion-matched T1-weighted 3D-EPI (inversion recovery)</td>
+</tr>
+<tr>
+<td><a href="#03_anatomical_mp2rage">03_anatomical_mp2rage.md</a></td>
+<td>MP2RAGE 0.75 mm anatomy (INV1, INV2, UNI)</td>
+</tr>
+<tr>
+<td><a href="#04_b1_transmit_maps">04_b1_transmit_maps.md</a></td>
+<td>B1+ maps: Siemens <code>tfl_b1map</code> and
+<code>3DREAM</code></td>
+</tr>
+<tr>
+<td><a href="#05_b0_fieldmap">05_b0_fieldmap.md</a></td>
+<td>Dual-echo GRE B0 field map (phase difference)</td>
+</tr>
+<tr>
+<td><a href="#06_localizer">06_localizer.md</a></td>
+<td>Localizer / scout images</td>
+</tr>
+<tr>
+<td><a href="#07_json_field_glossary">07_json_field_glossary.md</a></td>
+<td>Every JSON key (77 in total): meaning, unit, use</td>
+</tr>
+<tr>
+<td><a
+href="#08_preprocessing_and_qa_notes">08_preprocessing_and_qa_notes.md</a></td>
+<td>How each file type feeds preprocessing, a BIDS mapping, and QA flags
+found in the metadata</td>
+</tr>
+</tbody>
+</table>
+<h2 id="scanner-and-study-identical-in-all-files">Scanner and study
+(identical in all files)</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Manufacturer / model</td>
+<td>Siemens MAGNETOM Terra</td>
+<td>7 T</td>
+</tr>
+<tr>
+<td><code>MagneticFieldStrength</code></td>
+<td>7 T</td>
+<td></td>
+</tr>
+<tr>
+<td><code>ImagingFrequency</code></td>
+<td>297.166 MHz</td>
+<td>¹H Larmor frequency at 7 T</td>
+</tr>
+<tr>
+<td><code>SoftwareVersions</code></td>
+<td>syngo MR E12 (VE12U)</td>
+<td></td>
+</tr>
+<tr>
+<td>Site</td>
+<td>Erwin L. Hahn Institute, Essen (DE)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>ReceiveCoilName</code></td>
+<td>1Tx32Rx_Head</td>
+<td>1 transmit / 32 receive head coil (single-channel transmit, no
+pTx)</td>
+</tr>
+<tr>
+<td><code>StudyDescription</code></td>
+<td><code>Olympia^Pilot Test</code></td>
+<td>Pilot sessions</td>
+</tr>
+<tr>
+<td><code>PatientPosition</code></td>
+<td>HFS</td>
+<td>Head first, supine</td>
+</tr>
+<tr>
+<td><code>ConversionSoftware</code></td>
+<td>dcm2niix v1.0.20260416</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="subjects-and-file-inventory">Subjects and file inventory</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Subject</th>
+<th>Session time (AcquisitionTime)</th>
+<th># JSON files</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sub-control01</code></td>
+<td>Session ~13:31 to 14:44</td>
+<td>43</td>
+<td>7 AP + 4 PA fMRI series (each magnitude + phase)</td>
+</tr>
+<tr>
+<td><code>sub-control02</code></td>
+<td>Session ~12:07 to 12:49</td>
+<td>27</td>
+<td>2 AP + 1 PA fMRI series (each magnitude + phase)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="files-per-sequence-type">Files per sequence type</h3>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Sequence type</th>
+<th>Filename pattern</th>
+<th>Images per acquisition</th>
+<th>sub-control01</th>
+<th>sub-control02</th>
+<th>Detail doc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Localizer</td>
+<td><code>localizer_1_i0000{1,2,3}</code></td>
+<td>3 planes (sag, cor, tra)</td>
+<td>3</td>
+<td>3</td>
+<td><a href="#06_localizer">06</a></td>
+</tr>
+<tr>
+<td>B1 map (Siemens TFL)</td>
+<td><code>tfl_b1map_{2,3}</code></td>
+<td>anatomical + flip-angle map</td>
+<td>2</td>
+<td>2</td>
+<td><a href="#04_b1_transmit_maps">04</a></td>
+</tr>
+<tr>
+<td>MP2RAGE</td>
+<td><code>MP2RAGE_fatnavs_0.75iso_{4,5,6}</code></td>
+<td>INV1, INV2, UNI</td>
+<td>3</td>
+<td>3</td>
+<td><a href="#03_anatomical_mp2rage">03</a></td>
+</tr>
+<tr>
+<td>T1w 3D-EPI (IR)</td>
+<td><code>VPF_3depi_IR_T1w_p9mm_{7..10}</code></td>
+<td>2 × (magnitude + phase)</td>
+<td>4</td>
+<td>4</td>
+<td><a href="#02_epi_t1w_inversion_recovery">02</a></td>
+</tr>
+<tr>
+<td>fMRI 3D-EPI, PA</td>
+<td><code>3depi_fmri_VPF_PA_..._{N}[_ph]</code></td>
+<td>magnitude + phase</td>
+<td>8 (4 runs)</td>
+<td>2 (1 run)</td>
+<td><a href="#01_functional_3depi_fmri">01</a></td>
+</tr>
+<tr>
+<td>fMRI 3D-EPI, AP</td>
+<td><code>3depi_fmri_VPF_AP_..._{N}[_ph]</code></td>
+<td>magnitude + phase</td>
+<td>14 (7 runs)</td>
+<td>4 (2 runs)</td>
+<td><a href="#01_functional_3depi_fmri">01</a></td>
+</tr>
+<tr>
+<td>3DREAM B1 map (tra, sag)</td>
+<td><code>3Dream_B1_{tra,sag}_{N}_e{1,2}</code></td>
+<td>STE, FID, RefVolt map, FA map</td>
+<td>8</td>
+<td>8</td>
+<td><a href="#04_b1_transmit_maps">04</a></td>
+</tr>
+<tr>
+<td>GRE field map</td>
+<td><code>gre_field_mapping_{N}_e2_ph</code></td>
+<td>phase difference only</td>
+<td>1</td>
+<td>1</td>
+<td><a href="#05_b0_fieldmap">05</a></td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td></td>
+<td><strong>43</strong></td>
+<td><strong>27</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="filename-conventions-dcm2niix">Filename conventions
+(dcm2niix)</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Element</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leading text</td>
+<td>Siemens <code>ProtocolName</code></td>
+<td><code>3depi_fmri_VPF_AP_p9mm_198mmFOVy_3p762sTRvol</code></td>
+</tr>
+<tr>
+<td><code>_&lt;number&gt;</code></td>
+<td>DICOM <code>SeriesNumber</code>, which follows acquisition order
+within the session</td>
+<td><code>_13</code></td>
+</tr>
+<tr>
+<td><code>_ph</code></td>
+<td>Phase image; no suffix means magnitude</td>
+<td><code>_14_ph</code></td>
+</tr>
+<tr>
+<td><code>_e1</code>, <code>_e2</code></td>
+<td>Echo number</td>
+<td><code>3Dream_B1_tra_33_e1</code></td>
+</tr>
+<tr>
+<td><code>_i0000N</code></td>
+<td>Separate image/orientation within one series</td>
+<td><code>localizer_1_i00002</code></td>
+</tr>
+</tbody>
+</table>
+<p>What the protocol-name tokens mean:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Token</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3depi</code></td>
+<td>3D (slab-selective, segmented) echo-planar imaging</td>
+</tr>
+<tr>
+<td><code>fmri</code></td>
+<td>Functional (BOLD) protocol</td>
+</tr>
+<tr>
+<td><code>VPF</code></td>
+<td>Option of the DZNE 3D-EPI sequence, most likely <em>variable partial
+Fourier</em>. <strong>To verify</strong> against the protocol PDF</td>
+</tr>
+<tr>
+<td><code>AP</code> / <code>PA</code></td>
+<td>Phase-encoding direction (anterior→posterior /
+posterior→anterior)</td>
+</tr>
+<tr>
+<td><code>p9mm</code></td>
+<td>0.9 mm nominal isotropic resolution</td>
+</tr>
+<tr>
+<td><code>198mmFOVy</code></td>
+<td>198 mm field of view in the phase-encode (y) direction</td>
+</tr>
+<tr>
+<td><code>3p762sTRvol</code></td>
+<td><strong>Volume TR = 3.762 s</strong> (the JSON
+<code>RepetitionTime</code> holds the per-excitation TR instead, see doc
+01)</td>
+</tr>
+<tr>
+<td><code>IR_T1w</code></td>
+<td>Inversion recovery, T1-weighted</td>
+</tr>
+<tr>
+<td><code>0.75iso</code></td>
+<td>0.75 mm isotropic</td>
+</tr>
+<tr>
+<td><code>fatnavs</code></td>
+<td>Fat-excitation navigators for retrospective motion correction</td>
+</tr>
+</tbody>
+</table>
+<h2 id="session-timeline-from-acquisitiontime">Session timeline (from
+<code>AcquisitionTime</code>)</h2>
+<h3 id="sub-control01">sub-control01</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Series</th>
+<th>Time</th>
+<th>Type</th>
+<th>Gap to next series</th>
+<th>Interpretation (<em>inferred</em>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>13:31:10</td>
+<td>Localizer</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2–3</td>
+<td>13:33:23</td>
+<td>tfl_b1map</td>
+<td></td>
+<td>B1 calibration</td>
+</tr>
+<tr>
+<td>4–6</td>
+<td>13:33:58</td>
+<td>MP2RAGE INV1/INV2/UNI</td>
+<td></td>
+<td>Anatomy</td>
+</tr>
+<tr>
+<td>7–8</td>
+<td>13:50:19</td>
+<td>IR-EPI with inversion (TI 0.85 s), mag+phase</td>
+<td>38 s</td>
+<td></td>
+</tr>
+<tr>
+<td>9–10</td>
+<td>13:50:57</td>
+<td>IR-EPI without inversion, mag+phase</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>11–12</td>
+<td>13:54:04</td>
+<td>fMRI <strong>PA</strong></td>
+<td>1 min 57 s</td>
+<td>short reverse-PE run</td>
+</tr>
+<tr>
+<td>13–14</td>
+<td>13:56:01</td>
+<td>fMRI <strong>AP</strong></td>
+<td>8 min 48 s</td>
+<td>full run</td>
+</tr>
+<tr>
+<td>15–16</td>
+<td>14:04:49</td>
+<td>fMRI <strong>PA</strong></td>
+<td>1 min 54 s</td>
+<td>short reverse-PE run</td>
+</tr>
+<tr>
+<td>17–18</td>
+<td>14:06:43</td>
+<td>fMRI <strong>AP</strong></td>
+<td>5 min 37 s</td>
+<td>full run</td>
+</tr>
+<tr>
+<td>19–20</td>
+<td>14:12:20</td>
+<td>fMRI <strong>PA</strong></td>
+<td>1 min 13 s</td>
+<td>short reverse-PE run</td>
+</tr>
+<tr>
+<td>21–22</td>
+<td>14:13:33</td>
+<td>fMRI <strong>AP</strong></td>
+<td><strong>55 s</strong></td>
+<td>⚠ very short: aborted or restarted?</td>
+</tr>
+<tr>
+<td>23–24</td>
+<td>14:14:28</td>
+<td>fMRI <strong>AP</strong></td>
+<td><strong>3 min 52 s</strong></td>
+<td>⚠ shorter than the other AP runs</td>
+</tr>
+<tr>
+<td>25–26</td>
+<td>14:18:20</td>
+<td>fMRI <strong>AP</strong></td>
+<td>8 min 56 s</td>
+<td>full run</td>
+</tr>
+<tr>
+<td>27–28</td>
+<td>14:27:16</td>
+<td>fMRI <strong>PA</strong></td>
+<td>1 min 27 s</td>
+<td>short reverse-PE run</td>
+</tr>
+<tr>
+<td>29–30</td>
+<td>14:28:43</td>
+<td>fMRI <strong>AP</strong></td>
+<td>7 min 37 s</td>
+<td>full run</td>
+</tr>
+<tr>
+<td>31–32</td>
+<td>14:36:20</td>
+<td>fMRI <strong>AP</strong></td>
+<td>7 min 29 s</td>
+<td>full run (TxRefAmp re-adjusted before it)</td>
+</tr>
+<tr>
+<td>33–35</td>
+<td>14:43:49</td>
+<td>3DREAM tra</td>
+<td></td>
+<td>B1 map</td>
+</tr>
+<tr>
+<td>36–38</td>
+<td>14:44:00</td>
+<td>3DREAM sag</td>
+<td></td>
+<td>B1 map</td>
+</tr>
+<tr>
+<td>39</td>
+<td>14:44:11</td>
+<td>GRE field map</td>
+<td></td>
+<td>B0 map</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sub-control02">sub-control02</h3>
+<table>
+<thead>
+<tr>
+<th>Series</th>
+<th>Time</th>
+<th>Type</th>
+<th>Gap to next series</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>12:07:38</td>
+<td>Localizer</td>
+<td></td>
+</tr>
+<tr>
+<td>2–3</td>
+<td>12:10:49</td>
+<td>tfl_b1map</td>
+<td></td>
+</tr>
+<tr>
+<td>4–6</td>
+<td>12:11:58</td>
+<td>MP2RAGE</td>
+<td></td>
+</tr>
+<tr>
+<td>7–8</td>
+<td>12:30:42</td>
+<td>IR-EPI with inversion</td>
+<td>39 s</td>
+</tr>
+<tr>
+<td>9–10</td>
+<td>12:31:21</td>
+<td>IR-EPI without inversion</td>
+<td></td>
+</tr>
+<tr>
+<td>11–12</td>
+<td>12:33:25</td>
+<td>fMRI <strong>PA</strong></td>
+<td>1 min 01 s</td>
+</tr>
+<tr>
+<td>13–14</td>
+<td>12:34:26</td>
+<td>fMRI <strong>AP</strong></td>
+<td>7 min 02 s</td>
+</tr>
+<tr>
+<td>15–16</td>
+<td>12:41:28</td>
+<td>fMRI <strong>AP</strong></td>
+<td>7 min 54 s</td>
+</tr>
+<tr>
+<td>17–19</td>
+<td>12:49:22</td>
+<td>3DREAM tra</td>
+<td></td>
+</tr>
+<tr>
+<td>20–22</td>
+<td>12:49:33</td>
+<td>3DREAM sag</td>
+<td></td>
+</tr>
+<tr>
+<td>23</td>
+<td>12:49:43</td>
+<td>GRE field map</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>A gap is an <em>upper bound</em> on run duration, because it includes
+set-up time between series. Confirm the real run length from the number
+of volumes in each NIfTI (number of volumes × 3.762 s).</p>
+</blockquote>
+</div>
+<div id="01_functional_3depi_fmri" class="doc">
+<h1 id="functional-3d-epi-bold-runs-3depi_fmri_vpf_appa_...">01:
+Functional 3D-EPI BOLD runs
+(<code>3depi_fmri_VPF_{AP,PA}_...</code>)</h1>
+<h2 id="what-these-files-are">What these files are</h2>
+<p>These are the main BOLD fMRI acquisitions: a segmented,
+slab-selective <strong>3D-EPI</strong> (DZNE custom sequence,
+<code>PulseSequenceDetails = %CustomerSeq%\dzne_3depi_fmri_VPF</code>)
+at <strong>0.9 mm isotropic</strong> with a <strong>volume TR of 3.762
+s</strong>. Each run gives two NIfTIs:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th><code>ImageType</code> (key tokens)</th>
+<th><code>SeriesDescription</code> suffix</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>..._&lt;N&gt;.json</code></td>
+<td><code>M</code>, <code>MAGNITUDE</code></td>
+<td><code>_E00_M</code></td>
+<td>Magnitude time series (used for standard BOLD analysis)</td>
+</tr>
+<tr>
+<td><code>..._&lt;N+1&gt;_ph.json</code></td>
+<td><code>P</code>, <code>PHASE</code></td>
+<td><code>_E00_P</code></td>
+<td>Phase time series, same run, same <code>AcquisitionTime</code></td>
+</tr>
+</tbody>
+</table>
+<p>The two directions are used differently:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Direction</th>
+<th>Runs (sub-control01)</th>
+<th>Runs (sub-control02)</th>
+<th>Probable role (<em>inferred</em> from timing)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AP</strong></td>
+<td>series 13, 17, 21, 23, 25, 29, 31</td>
+<td>13, 15</td>
+<td>Task / functional runs (about 7–9 min)</td>
+</tr>
+<tr>
+<td><strong>PA</strong></td>
+<td>series 11, 15, 19, 27</td>
+<td>11</td>
+<td>Short reverse-phase-encode runs (about 1–2 min) acquired before AP
+runs, for susceptibility-distortion correction (TOPUP)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="acquisition-parameters">Acquisition parameters</h2>
+<p>The parameters are identical across all runs and both subjects unless
+noted.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter (JSON key)</th>
+<th>Value</th>
+<th>Unit</th>
+<th>Meaning / comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MRAcquisitionType</code></td>
+<td>3D</td>
+<td></td>
+<td>Slab excitation, partitions encoded with kz</td>
+</tr>
+<tr>
+<td><code>ScanningSequence</code> / <code>SequenceVariant</code></td>
+<td>RM / SK</td>
+<td></td>
+<td>Research mode; segmented k-space, spoiled, oversampling
+protection</td>
+</tr>
+<tr>
+<td><code>ScanOptions</code></td>
+<td>PFP</td>
+<td></td>
+<td>Partial Fourier in phase; water excitation (fat suppression)</td>
+</tr>
+<tr>
+<td><code>SequenceName</code> / <code>WipMemBlock</code></td>
+<td>v1.2.0 / <code>vx_ep3d 63110fe v1.2.0</code></td>
+<td></td>
+<td>Sequence build, useful for methods reporting</td>
+</tr>
+<tr>
+<td><code>EchoTime</code></td>
+<td>0.0236</td>
+<td>s</td>
+<td>TE = 23.6 ms (BOLD-optimal range at 7 T)</td>
+</tr>
+<tr>
+<td><code>RepetitionTime</code></td>
+<td><strong>0.0627</strong></td>
+<td>s</td>
+<td>⚠ <strong>TR of one excitation (shot)</strong>, not the volume
+TR</td>
+</tr>
+<tr>
+<td>Volume TR (from protocol name)</td>
+<td><strong>3.762</strong></td>
+<td>s</td>
+<td>3.762 / 0.0627 = <strong>60 excitations per volume</strong></td>
+</tr>
+<tr>
+<td><code>FlipAngle</code></td>
+<td>14</td>
+<td>°</td>
+<td>Low flip angle (close to the Ernst angle for a short shot TR)</td>
+</tr>
+<tr>
+<td><code>SliceThickness</code> / <code>SpacingBetweenSlices</code></td>
+<td>0.9 / 0.9</td>
+<td>mm</td>
+<td>Partition thickness, no gap</td>
+</tr>
+<tr>
+<td><code>BaseResolution</code></td>
+<td>182</td>
+<td>voxels</td>
+<td>Readout matrix → 182 × 0.9 = 163.8 mm readout FOV</td>
+</tr>
+<tr>
+<td><code>AcquisitionMatrixPE</code> / <code>ReconMatrixPE</code></td>
+<td>220 / 220</td>
+<td>voxels</td>
+<td>220 × 0.9 = 198 mm phase FOV (matches <code>198mmFOVy</code>)</td>
+</tr>
+<tr>
+<td><code>PercentPhaseFOV</code></td>
+<td>120.879</td>
+<td>%</td>
+<td>Rectangular FOV: phase FOV / readout FOV</td>
+</tr>
+<tr>
+<td><code>PartialFourier</code></td>
+<td>0.75</td>
+<td></td>
+<td>6/8 partial Fourier</td>
+</tr>
+<tr>
+<td><code>PhaseEncodingSteps</code></td>
+<td>166</td>
+<td></td>
+<td>≈ 220 × 0.75 lines acquired</td>
+</tr>
+<tr>
+<td><code>ParallelReductionFactorInPlane</code></td>
+<td>3</td>
+<td></td>
+<td>GRAPPA R = 3 (in-plane)</td>
+</tr>
+<tr>
+<td><code>ParallelReductionFactorOutOfPlane</code></td>
+<td>2</td>
+<td></td>
+<td>R = 2 along partitions (CAIPI-type), total R = 6</td>
+</tr>
+<tr>
+<td><code>RefLinesPE</code></td>
+<td>54</td>
+<td></td>
+<td>GRAPPA autocalibration lines</td>
+</tr>
+<tr>
+<td><code>EffectiveEchoSpacing</code></td>
+<td>0.000339745</td>
+<td>s</td>
+<td>0.34 ms, used for distortion correction (fieldmap based)</td>
+</tr>
+<tr>
+<td><code>DerivedVendorReportedEchoSpacing</code></td>
+<td>0.00101924</td>
+<td>s</td>
+<td>1.02 ms physical echo spacing (= effective × R)</td>
+</tr>
+<tr>
+<td><code>TotalReadoutTime</code></td>
+<td><strong>0.0744043</strong></td>
+<td>s</td>
+<td>74.4 ms, used for TOPUP <code>acqparams.txt</code></td>
+</tr>
+<tr>
+<td><code>BandwidthPerPixelPhaseEncode</code></td>
+<td>13.379</td>
+<td>Hz/px</td>
+<td>Distortion scale: 1 Hz off-resonance shifts by about 1/13.4 px</td>
+</tr>
+<tr>
+<td><code>PixelBandwidth</code></td>
+<td>1100</td>
+<td>Hz/px</td>
+<td>Readout bandwidth</td>
+</tr>
+<tr>
+<td><code>InPlanePhaseEncodingDirectionDICOM</code></td>
+<td>COL</td>
+<td></td>
+<td>Phase encoding along image columns → NIfTI <strong>j</strong>
+axis</td>
+</tr>
+<tr>
+<td><code>PhaseEncodingDirection</code></td>
+<td><strong>missing</strong></td>
+<td></td>
+<td>⚠ dcm2niix could not determine polarity (custom sequence)</td>
+</tr>
+<tr>
+<td><code>ImageOrientationText</code></td>
+<td><code>Tra&gt;Cor(-29.8)</code> (sub-01),
+<code>Tra&gt;Cor(-36.9)</code> (sub-02)</td>
+<td>°</td>
+<td>Oblique slab, tilted toward coronal</td>
+</tr>
+<tr>
+<td><code>CoilCombinationMethod</code></td>
+<td>Sum of Squares</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>NonlinearGradientCorrection</code></td>
+<td>false</td>
+<td></td>
+<td>No vendor gradient-nonlinearity correction (<code>ND</code> in
+ImageType)</td>
+</tr>
+<tr>
+<td><code>SAR</code></td>
+<td>0.024 (AP), 0.033 (PA) sub-01; 0.015 / 0.020 sub-02</td>
+<td>W/kg</td>
+<td></td>
+</tr>
+<tr>
+<td><code>SliceTiming</code></td>
+<td><strong>absent</strong></td>
+<td></td>
+<td>Expected for 3D-EPI: there are no 2D slices, so no slice-timing
+correction applies</td>
+</tr>
+</tbody>
+</table>
+<h3 id="inferred-geometry-to-verify-from-nifti-header">Inferred geometry
+(<em>to verify</em> from NIfTI header)</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Derivation</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In-plane FOV</td>
+<td>163.8 (RO) × 198 (PE)</td>
+<td>mm</td>
+</tr>
+<tr>
+<td>Echo-train length</td>
+<td>TotalReadoutTime / DerivedVendorReportedEchoSpacing ≈ 73</td>
+<td>≈ 220 / 3</td>
+</tr>
+<tr>
+<td>Partitions</td>
+<td>60 shots × out-of-plane R = 2 → about 120 partitions × 0.9 mm</td>
+<td>≈ 108 mm slab</td>
+</tr>
+</tbody>
+</table>
+<h2 id="run-level-metadata-differences">Run-level metadata
+differences</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Subject</th>
+<th>Series (mag)</th>
+<th>Dir</th>
+<th><code>AcquisitionTime</code></th>
+<th><code>ImageType</code> contains <code>NORM</code></th>
+<th><code>TxRefAmp</code> (V)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>control01</td>
+<td>11</td>
+<td>PA</td>
+<td>13:54:04</td>
+<td>no</td>
+<td>227.188</td>
+</tr>
+<tr>
+<td>control01</td>
+<td>13</td>
+<td>AP</td>
+<td>13:56:01</td>
+<td><strong>yes</strong></td>
+<td>227.188</td>
+</tr>
+<tr>
+<td>control01</td>
+<td>15</td>
+<td>PA</td>
+<td>14:04:49</td>
+<td>no</td>
+<td>227.188</td>
+</tr>
+<tr>
+<td>control01</td>
+<td>17</td>
+<td>AP</td>
+<td>14:06:43</td>
+<td>no</td>
+<td>227.188</td>
+</tr>
+<tr>
+<td>control01</td>
+<td>19</td>
+<td>PA</td>
+<td>14:12:20</td>
+<td><strong>yes</strong></td>
+<td>227.188</td>
+</tr>
+<tr>
+<td>control01</td>
+<td>21</td>
+<td>AP</td>
+<td>14:13:33</td>
+<td>no</td>
+<td>227.188</td>
+</tr>
+<tr>
+<td>control01</td>
+<td>23</td>
+<td>AP</td>
+<td>14:14:28</td>
+<td>no</td>
+<td>227.188</td>
+</tr>
+<tr>
+<td>control01</td>
+<td>25</td>
+<td>AP</td>
+<td>14:18:20</td>
+<td><strong>yes</strong></td>
+<td>227.188</td>
+</tr>
+<tr>
+<td>control01</td>
+<td>27</td>
+<td>PA</td>
+<td>14:27:16</td>
+<td>no</td>
+<td>227.188</td>
+</tr>
+<tr>
+<td>control01</td>
+<td>29</td>
+<td>AP</td>
+<td>14:28:43</td>
+<td><strong>yes</strong></td>
+<td>227.188</td>
+</tr>
+<tr>
+<td>control01</td>
+<td>31</td>
+<td>AP</td>
+<td>14:36:20</td>
+<td>no</td>
+<td><strong>229.988</strong></td>
+</tr>
+<tr>
+<td>control02</td>
+<td>11</td>
+<td>PA</td>
+<td>12:33:25</td>
+<td>no</td>
+<td>229.482</td>
+</tr>
+<tr>
+<td>control02</td>
+<td>13</td>
+<td>AP</td>
+<td>12:34:26</td>
+<td><strong>yes</strong></td>
+<td>229.482</td>
+</tr>
+<tr>
+<td>control02</td>
+<td>15</td>
+<td>AP</td>
+<td>12:41:28</td>
+<td><strong>yes</strong></td>
+<td>229.482</td>
+</tr>
+</tbody>
+</table>
+<p><code>NORM</code> means the Siemens <em>Prescan Normalize</em> filter
+(receive-bias correction) was applied. It is <strong>inconsistent across
+runs</strong>: see QA notes in <a
+href="#08_preprocessing_and_qa_notes">08</a>.</p>
+<h2 id="use-in-preprocessing-and-analysis">Use in preprocessing and
+analysis</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>Uses which file / field</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BIDS conversion</td>
+<td>magnitude → <code>func/..._bold.nii.gz</code>; phase →
+<code>func/..._part-phase_bold.nii.gz</code> (with <code>part-mag</code>
+for magnitude); PA → <code>fmap/..._dir-PA_epi.nii.gz</code></td>
+<td>Set <code>RepetitionTime = 3.762</code>, <code>TaskName</code>, and
+<code>PhaseEncodingDirection</code> by hand (see below)</td>
+</tr>
+<tr>
+<td>Volume timing</td>
+<td>Protocol name → TR 3.762 s</td>
+<td>Use 3.762 s in GLM design, filtering and fMRIPrep,
+<strong>not</strong> 0.0627 s</td>
+</tr>
+<tr>
+<td>Slice-timing correction</td>
+<td>none</td>
+<td>Skip (3D acquisition); model events relative to the volume, for
+example at mid-volume</td>
+</tr>
+<tr>
+<td>Thermal-noise denoising</td>
+<td>magnitude <strong>and</strong> phase</td>
+<td>NORDIC needs both (complex-valued denoising), which is especially
+useful at 0.9 mm</td>
+</tr>
+<tr>
+<td>Motion correction</td>
+<td>magnitude</td>
+<td>Standard rigid-body realignment (e.g. MCFLIRT, SPM, AFNI)</td>
+</tr>
+<tr>
+<td>Distortion correction (TOPUP)</td>
+<td>AP + PA magnitude, <code>TotalReadoutTime</code></td>
+<td><code>acqparams.txt</code>: AP <code>0 -1 0 0.0744043</code>, PA
+<code>0 1 0 0.0744043</code> (signs <em>to verify</em> by visual
+check)</td>
+</tr>
+<tr>
+<td>Distortion correction (fieldmap)</td>
+<td><code>EffectiveEchoSpacing</code>, PE axis j</td>
+<td>With the GRE field map in <a href="#05_b0_fieldmap">05</a></td>
+</tr>
+<tr>
+<td>Registration to anatomy</td>
+<td>magnitude mean image → IR-EPI T1w (<a
+href="#02_epi_t1w_inversion_recovery">02</a>) → MP2RAGE (<a
+href="#03_anatomical_mp2rage">03</a>)</td>
+<td>The IR-EPI shares this readout, so its distortions match, which
+makes it a good intermediate</td>
+</tr>
+<tr>
+<td>Phase-based analysis (optional)</td>
+<td>phase</td>
+<td>Phase regression to suppress large-vein (macrovascular) BOLD;
+physiological noise estimates</td>
+</tr>
+<tr>
+<td>Gradient non-linearity</td>
+<td><code>NonlinearGradientCorrection = false</code></td>
+<td>Consider gradunwarp with the Terra gradient coefficient file for
+sub-mm precision</td>
+</tr>
+</tbody>
+</table>
+<h3 id="setting-phaseencodingdirection">Setting
+<code>PhaseEncodingDirection</code></h3>
+<p>dcm2niix records only
+<code>InPlanePhaseEncodingDirectionDICOM = COL</code> (axis
+<strong>j</strong>), not the polarity. The usual Siemens convention for
+transverse/oblique slabs is:</p>
+<table>
+<thead>
+<tr>
+<th>Direction</th>
+<th>Expected BIDS value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AP</td>
+<td><code>j-</code></td>
+</tr>
+<tr>
+<td>PA</td>
+<td><code>j</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verify</strong> by running TOPUP with both sign choices, or
+by checking that frontal or orbitofrontal signal is compressed or
+stretched in the expected direction.</p>
+</div>
+<div id="02_epi_t1w_inversion_recovery" class="doc">
+<h1
+id="t1-weighted-inversion-recovery-3d-epi-vpf_3depi_ir_t1w_p9mm_">02:
+T1-weighted inversion-recovery 3D-EPI
+(<code>VPF_3depi_IR_T1w_p9mm_*</code>)</h1>
+<h2 id="what-these-files-are-1">What these files are</h2>
+<p>This is an anatomical-contrast image acquired with <strong>the same
+3D-EPI readout and geometry as the fMRI</strong>: 0.9 mm, same FOV, same
+echo spacing and same oblique orientation. It uses a VASO-type sequence
+(<code>PulseSequenceDetails = %CustomerSeq%\VPF_3depi_VASO_v8</code>)
+with an inversion pulse, which yields T1 contrast. Because its geometric
+distortions match the functional runs, it is the natural bridge between
+EPI space and the undistorted MP2RAGE anatomy.</p>
+<p>There are four series per subject, as two pairs:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>Series</th>
+<th>File</th>
+<th>Image</th>
+<th><code>InversionTime</code></th>
+<th><code>SAR</code> (sub-01)</th>
+<th><code>AcquisitionTime</code> (sub-01)</th>
+<th>Interpretation (<em>inferred</em>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7</td>
+<td><code>VPF_3depi_IR_T1w_p9mm_7.json</code></td>
+<td>magnitude</td>
+<td><strong>0.85 s</strong></td>
+<td>0.0185</td>
+<td>13:50:19</td>
+<td>Image <strong>with</strong> inversion (T1-weighted)</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>VPF_3depi_IR_T1w_p9mm_8_ph.json</code></td>
+<td>phase</td>
+<td>0.85 s</td>
+<td>0.0185</td>
+<td>13:50:19</td>
+<td>Phase of series 7</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>VPF_3depi_IR_T1w_p9mm_9.json</code></td>
+<td>magnitude</td>
+<td>none</td>
+<td>0.0050</td>
+<td>13:50:57</td>
+<td>Image <strong>without</strong> inversion (reference /
+proton-density-like)</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>VPF_3depi_IR_T1w_p9mm_10_ph.json</code></td>
+<td>phase</td>
+<td>none</td>
+<td>0.0050</td>
+<td>13:50:57</td>
+<td>Phase of series 9</td>
+</tr>
+</tbody>
+</table>
+<p>Series 9/10 have no <code>InversionTime</code> and much lower SAR
+(about ¼). That fits an acquisition without the adiabatic inversion
+pulse, but <strong>verify</strong> with the protocol.</p>
+<h2 id="acquisition-parameters-1">Acquisition parameters</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+<th>Same as fMRI?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EchoTime</code></td>
+<td>23.6 ms</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>RepetitionTime</code> (shot TR)</td>
+<td>62.7 ms</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>FlipAngle</code></td>
+<td><strong>5°</strong></td>
+<td>no (fMRI: 14°)</td>
+</tr>
+<tr>
+<td><code>InversionTime</code></td>
+<td>0.85 s (series 7/8 only)</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><code>ScanningSequence</code> / <code>ScanOptions</code></td>
+<td>RM/ IR</td>
+<td>adds IR</td>
+</tr>
+<tr>
+<td>Resolution / matrix</td>
+<td>0.9 mm, 182 × 220, PF 0.75</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>GRAPPA</td>
+<td>3 × 2</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>EffectiveEchoSpacing</code> /
+<code>TotalReadoutTime</code></td>
+<td>0.34 ms / 74.4 ms</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>ImageOrientationText</code></td>
+<td>Tra&gt;Cor(-29.8) / (-36.9)</td>
+<td>yes (same slab as fMRI per subject)</td>
+</tr>
+<tr>
+<td>Phase-encode direction</td>
+<td>COL (j); polarity not stored; protocol name has no AP/PA token, so
+it is probably AP like the main runs (<strong>verify</strong>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>ImageType</code> NORM</td>
+<td>sub-01: 7 yes, 9 yes; sub-02: 7 <strong>no</strong>, 9 yes</td>
+<td>inconsistent</td>
+</tr>
+</tbody>
+</table>
+<h2 id="use-in-preprocessing-and-analysis-1">Use in preprocessing and
+analysis</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Use</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EPI → anatomy registration</strong></td>
+<td>Register the mean functional to the IR-EPI (same distortions, so
+rigid or affine is enough), then IR-EPI → MP2RAGE (T1 contrast to T1
+contrast, boundary-based registration works well)</td>
+</tr>
+<tr>
+<td>T1-weighted EPI image</td>
+<td>Use series 7 directly, or combine 7 and 9 (for example a ratio 7/9
+or the difference), which removes receive bias and proton-density
+weighting and gives a cleaner T1 contrast</td>
+</tr>
+<tr>
+<td>Distortion correction QA</td>
+<td>Apply the same TOPUP or fieldmap correction as the fMRI and check
+alignment with the MP2RAGE</td>
+</tr>
+<tr>
+<td>Brain mask / segmentation in EPI space</td>
+<td>GM/WM contrast in native EPI space, useful for laminar or ROI work
+at 0.9 mm</td>
+</tr>
+<tr>
+<td>BIDS</td>
+<td>No standard suffix; for example
+<code>anat/sub-XX_acq-epi_inv-1_part-mag_T1w.nii.gz</code> /
+<code>inv-2</code>, or keep under <code>derivatives</code> /
+<code>extra_data</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="03_anatomical_mp2rage" class="doc">
+<h1 id="mp2rage-anatomy-mp2rage_fatnavs_0.75iso_456">03: MP2RAGE anatomy
+(<code>MP2RAGE_fatnavs_0.75iso_{4,5,6}</code>)</h1>
+<h2 id="what-these-files-are-2">What these files are</h2>
+<p>This is a 0.75 mm isotropic <strong>MP2RAGE</strong>, the standard 7
+T T1-weighted anatomical scan (CUBRIC FatNavs variant:
+<code>PulseSequenceDetails = %CustomerSeq%\cubric_tfl_fatnavs_ve12u_sp01</code>).
+MP2RAGE acquires two gradient-echo images at different inversion times
+after one inversion pulse. The scanner combines them into a “uniform”
+(UNI) image that is largely free of receive-bias (B1−) and
+proton-density effects.</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>Series</th>
+<th>File</th>
+<th><code>SeriesDescription</code></th>
+<th><code>ImageType</code></th>
+<th><code>InversionTime</code></th>
+<th><code>FlipAngle</code></th>
+<th>dcm2niix <code>BidsGuess</code></th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td><code>MP2RAGE_fatnavs_0.75iso_4.json</code></td>
+<td><code>..._INV1</code></td>
+<td>ORIGINAL, MAGNITUDE</td>
+<td><strong>0.8 s</strong></td>
+<td><strong>4°</strong></td>
+<td><code>anat/_inv-1_MP2RAGE</code></td>
+<td>First inversion image (strong T1 weighting, dark WM)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>MP2RAGE_fatnavs_0.75iso_5.json</code></td>
+<td><code>..._INV2</code></td>
+<td>ORIGINAL, MAGNITUDE</td>
+<td><strong>2.75 s</strong></td>
+<td><strong>5°</strong></td>
+<td><code>anat/_inv-2_MP2RAGE</code></td>
+<td>Second inversion image (more PD-like, good for brain masking)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>MP2RAGE_fatnavs_0.75iso_6.json</code></td>
+<td><code>..._UNI_Images</code></td>
+<td><strong>DERIVED</strong>, UNI</td>
+<td>–</td>
+<td>–</td>
+<td><code>anat/_UNIT1</code></td>
+<td>Scanner-computed uniform T1-weighted image (maps to T1 via
+lookup)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="acquisition-parameters-2">Acquisition parameters</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+<th>Unit</th>
+<th>Comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RepetitionTime</code></td>
+<td><strong>6.0</strong></td>
+<td>s</td>
+<td>MP2RAGE TR (time between inversions)</td>
+</tr>
+<tr>
+<td><code>EchoTime</code></td>
+<td>1.85</td>
+<td>ms</td>
+<td>GRE readout TE</td>
+</tr>
+<tr>
+<td><code>InversionTime</code></td>
+<td>0.8 / 2.75</td>
+<td>s</td>
+<td>TI1 / TI2</td>
+</tr>
+<tr>
+<td><code>FlipAngle</code></td>
+<td>4 / 5</td>
+<td>°</td>
+<td>α1 / α2</td>
+</tr>
+<tr>
+<td><code>SequenceName</code></td>
+<td>tfl3d1_16ns</td>
+<td></td>
+<td>Turbo-FLASH 3D</td>
+</tr>
+<tr>
+<td><code>ScanningSequence</code> / <code>SequenceVariant</code></td>
+<td>GR/ SK</td>
+<td></td>
+<td>Gradient echo with inversion, magnetization prepared</td>
+</tr>
+<tr>
+<td><code>SliceThickness</code></td>
+<td>0.75</td>
+<td>mm</td>
+<td>Isotropic 0.75 mm</td>
+</tr>
+<tr>
+<td><code>BaseResolution</code> / <code>AcquisitionMatrixPE</code></td>
+<td>340 / 340</td>
+<td></td>
+<td>340 × 0.75 = 255 mm FOV</td>
+</tr>
+<tr>
+<td><code>ParallelReductionFactorInPlane</code></td>
+<td>3</td>
+<td></td>
+<td>GRAPPA 3 (<code>MatrixCoilMode</code> = GRAPPA)</td>
+</tr>
+<tr>
+<td><code>PartialFourier</code></td>
+<td>1</td>
+<td></td>
+<td>none in-plane</td>
+</tr>
+<tr>
+<td><code>PixelBandwidth</code></td>
+<td>290</td>
+<td>Hz/px</td>
+<td></td>
+</tr>
+<tr>
+<td><code>CoilCombinationMethod</code></td>
+<td>Adaptive Combine</td>
+<td></td>
+<td>Recommended for MP2RAGE (sum-of-squares combination would bias UNI
+values)</td>
+</tr>
+<tr>
+<td><code>ImageOrientationText</code></td>
+<td>Sag</td>
+<td></td>
+<td>Sagittal slab</td>
+</tr>
+<tr>
+<td><code>InPlanePhaseEncodingDirectionDICOM</code></td>
+<td>ROW</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>SAR</code></td>
+<td>0.127 (sub-01) / 0.079 (sub-02)</td>
+<td>W/kg</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3
+id="missing-for-quantitative-t1-b1-correction-get-from-the-protocol-pdf">Missing
+for quantitative T1 / B1 correction (get from the protocol PDF)</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Needed parameter</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of excitations per inversion (partitions per slab × partial
+Fourier in slice)</td>
+<td>not in JSON</td>
+</tr>
+<tr>
+<td>GRE echo spacing (readout TR)</td>
+<td>not in JSON</td>
+</tr>
+<tr>
+<td>Slice partial Fourier, slice oversampling</td>
+<td>not in JSON</td>
+</tr>
+</tbody>
+</table>
+<h2 id="use-in-preprocessing-and-analysis-2">Use in preprocessing and
+analysis</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Use</th>
+<th>Which image</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Main anatomical reference</strong> (FreeSurfer, fMRIPrep,
+CBS-Tools/Nighres, laminar segmentation)</td>
+<td>UNI</td>
+<td>The UNI background has salt-and-pepper noise: denoise it first with
+INV2 (O’Brien et al. 2014 regularization, e.g. <code>presurfer</code>,
+Nighres <code>mp2rage_background_removal</code>)</td>
+</tr>
+<tr>
+<td>Brain extraction / skull stripping</td>
+<td>INV2</td>
+<td>Higher SNR and smooth intensity, so it is the most robust input for
+masks</td>
+</tr>
+<tr>
+<td>T1 mapping</td>
+<td>UNI + lookup with the sequence parameters</td>
+<td>Requires the missing parameters above</td>
+</tr>
+<tr>
+<td><strong>B1+ correction</strong> of UNI / T1</td>
+<td>UNI + B1 map (<a href="#04_b1_transmit_maps">04</a>)</td>
+<td>7 T transmit inhomogeneity biases T1 (especially temporal lobes and
+cerebellum); Marques &amp; Gruetter 2013 correction</td>
+</tr>
+<tr>
+<td>Registration target for EPI</td>
+<td>UNI (via IR-EPI, see <a
+href="#02_epi_t1w_inversion_recovery">02</a>)</td>
+<td></td>
+</tr>
+<tr>
+<td>Motion correction (FatNavs)</td>
+<td>⚠ not available from these images</td>
+<td>These are online reconstructions; FatNav correction needs raw
+k-space data and offline reconstruction (e.g. retroMoCoBox)</td>
+</tr>
+<tr>
+<td>BIDS</td>
+<td><code>anat/sub-XX_inv-1_MP2RAGE</code>, <code>inv-2_MP2RAGE</code>,
+<code>UNIT1</code></td>
+<td>Add <code>RepetitionTimePreparation=6</code>,
+<code>RepetitionTimeExcitation</code>, <code>NumberShots</code> per BIDS
+MP2RAGE spec</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="04_b1_transmit_maps" class="doc">
+<h1 id="b1-transmit-field-maps-tfl_b1map_-and-3dream_b1_">04: B1+
+(transmit field) maps: <code>tfl_b1map_*</code> and
+<code>3Dream_B1_*</code></h1>
+<p>At 7 T the RF wavelength in tissue (about 12 cm) is comparable to
+head size, so the actual flip angle varies strongly across the brain:
+typically too high in the centre and too low in the temporal lobes and
+cerebellum. Two B1+ mapping methods were acquired. Neither enters the
+BOLD pipeline directly; they serve <strong>quantitative
+correction</strong> (MP2RAGE T1) and <strong>QA</strong> of transmit
+efficiency in regions of interest.</p>
+<h2 id="a.-siemens-tfl_b1map-series-23-start-of-session">A. Siemens
+<code>tfl_b1map</code> (series 2–3, start of session)</h2>
+<p>This is a 2D turbo-FLASH with saturation preparation
+(<code>PulseSequenceDetails = %SiemensSeq%\tfl_b1map</code>), acquired
+right after the localizer. The operator mainly uses it to check or
+calibrate the transmitter reference voltage.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>Series</th>
+<th>File</th>
+<th><code>ImageType</code></th>
+<th><code>ImageComments</code></th>
+<th><code>FlipAngle</code></th>
+<th>dcm2niix <code>BidsGuess</code></th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td><code>tfl_b1map_2.json</code></td>
+<td>M, MAGNITUDE</td>
+<td>anatomical image</td>
+<td>8°</td>
+<td><code>fmap/_acq-anattfl2_TB1TFL</code></td>
+<td>Low-res anatomical reference</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>tfl_b1map_3.json</code></td>
+<td><strong>FLIP ANGLE MAP</strong></td>
+<td>flip angle map, TraRefAmpl: 227.2 V (sub-01) / 229.5 V (sub-02)</td>
+<td>90° (nominal prep)</td>
+<td><code>fmap/_acq-famptfl2_TB1TFL</code></td>
+<td>Flip-angle map</td>
+</tr>
+</tbody>
+</table>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MRAcquisitionType</code></td>
+<td>2D</td>
+</tr>
+<tr>
+<td><code>SliceThickness</code> / <code>SpacingBetweenSlices</code></td>
+<td>5 mm / <strong>10 mm</strong> (5 mm gaps)</td>
+</tr>
+<tr>
+<td>Matrix</td>
+<td>64 × 64</td>
+</tr>
+<tr>
+<td><code>EchoTime</code> / <code>RepetitionTime</code></td>
+<td>1.9 ms / 2.73 s</td>
+</tr>
+<tr>
+<td><code>SliceTiming</code></td>
+<td>present (interleaved 2D)</td>
+</tr>
+<tr>
+<td><code>ShimSetting</code></td>
+<td>⚠ <strong>differs</strong> from all later series (the initial shim,
+before the final B0 shim)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Value convention (Siemens):</strong> voxel value = actual
+flip angle × 10 for a nominal 90° preparation. Relative B1+ = value /
+900.</p>
+<h2 id="b.-3dream-series-3338-sub-01-1722-sub-02-end-of-session">B.
+<code>3DREAM</code> (series 33–38 sub-01; 17–22 sub-02, end of
+session)</h2>
+<p>3DREAM (<code>%CustomerSeq%\ThreeDream</code>) is the 3D DREAM
+method: a STEAM preparation followed by a fast readout. It gives a
+stimulated-echo image and an FID image, and the flip-angle map comes
+from their ratio. Two orientations were acquired (transverse and
+sagittal).</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>File (tra example)</th>
+<th><code>EchoNumber</code></th>
+<th><code>EchoTime</code></th>
+<th><code>ImageType</code> extra</th>
+<th><code>ImageComments</code> / <code>SeriesDescription</code></th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3Dream_B1_tra_33_e1</code></td>
+<td>1</td>
+<td>1.23 ms</td>
+<td>–</td>
+<td><code>STE</code></td>
+<td>Stimulated-echo image</td>
+</tr>
+<tr>
+<td><code>3Dream_B1_tra_33_e2</code></td>
+<td>2</td>
+<td>2.11 ms</td>
+<td>–</td>
+<td><code>FID</code></td>
+<td>FID image (also usable as low-res anatomy / for registration)</td>
+</tr>
+<tr>
+<td><code>3Dream_B1_tra_34_e2</code></td>
+<td>2</td>
+<td>2.11 ms</td>
+<td><code>REFVOLTMAP</code></td>
+<td>Transmitter Reference Map (Volt) / <code>RefVolt</code></td>
+<td>Voxel-wise reference voltage needed</td>
+</tr>
+<tr>
+<td><code>3Dream_B1_tra_35_e2</code></td>
+<td>2</td>
+<td>2.11 ms</td>
+<td><code>TXMAP</code></td>
+<td>Flipangle Map; Mean: X deg / <code>FAMap</code></td>
+<td><strong>Flip-angle map</strong> (STEAM preparation angle)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MRAcquisitionType</code></td>
+<td>3D</td>
+</tr>
+<tr>
+<td><code>FlipAngle</code> (nominal STEAM prep)</td>
+<td>50°</td>
+</tr>
+<tr>
+<td><code>RepetitionTime</code></td>
+<td>2 s</td>
+</tr>
+<tr>
+<td><code>SliceThickness</code></td>
+<td>5 mm</td>
+</tr>
+<tr>
+<td>Matrix</td>
+<td>50 × 50, GRAPPA 2 × 2</td>
+</tr>
+<tr>
+<td><code>ReceiveCoilActiveElements</code></td>
+<td>A32</td>
+</tr>
+</tbody>
+</table>
+<h3
+id="scanner-reported-mean-flip-angle-from-imagecomments">Scanner-reported
+mean flip angle (from <code>ImageComments</code>)</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Subject</th>
+<th>tra FA map mean</th>
+<th>sag FA map mean</th>
+<th>Nominal</th>
+<th>Mean / nominal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>control01</td>
+<td>38.9°</td>
+<td>39.7°</td>
+<td>50°</td>
+<td>≈ 0.78–0.79</td>
+</tr>
+<tr>
+<td>control02</td>
+<td>38.0°</td>
+<td>37.1°</td>
+<td>50°</td>
+<td>≈ 0.74–0.76</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>The vendor mean covers the whole map volume, which may include
+non-brain voxels, so read it only as a rough indicator. For quantitative
+use, compute the mean inside a brain or ROI mask.</p>
+</blockquote>
+<h3 id="txrefamp-transmitter-reference-amplitude"><code>TxRefAmp</code>
+(transmitter reference amplitude)</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Subject</th>
+<th>Start of session</th>
+<th>3DREAM / last fMRI run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>control01</td>
+<td>227.188 V</td>
+<td>229.988 V (re-adjusted before fMRI series 31)</td>
+</tr>
+<tr>
+<td>control02</td>
+<td>229.482 V</td>
+<td>229.482 V</td>
+</tr>
+</tbody>
+</table>
+<h2 id="use-in-preprocessing-and-analysis-3">Use in preprocessing and
+analysis</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Use</th>
+<th>Preferred map</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>B1+ correction of MP2RAGE UNI / T1</strong></td>
+<td>3DREAM FA map (3D, covers the whole head), or tfl_b1map</td>
+<td>Register the map (via the FID or anatomical image) to the MP2RAGE,
+convert to relative B1 (FA/50 for 3DREAM, value/900 for tfl), and apply
+the Marques &amp; Gruetter 2013 correction (MP2RAGE scripts,
+<code>pymp2rage</code>, Nighres)</td>
+</tr>
+<tr>
+<td>Transmit QA in ROIs</td>
+<td>either</td>
+<td>Check that visual and other cortex of interest had enough flip
+angle; low B1+ lowers tSNR and alters BOLD contrast</td>
+</tr>
+<tr>
+<td>Covariate / exclusion</td>
+<td>either</td>
+<td>Report regional relative B1+; a covariate in group or ROI analyses
+if B1 differs between groups (synesthetes vs controls)</td>
+</tr>
+<tr>
+<td>BIDS</td>
+<td>tfl: <code>fmap/_acq-anat_TB1TFL</code>,
+<code>_acq-famp_TB1TFL</code>; 3DREAM:
+<code>fmap/_acq-..._TB1DREAM</code> (with <code>echo-1/2</code> for
+STE/FID); the RefVolt map goes to <code>derivatives</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="05_b0_fieldmap" class="doc">
+<h1 id="b0-field-map-gre_field_mapping_n_e2_ph">05: B0 field map
+(<code>gre_field_mapping_&lt;N&gt;_e2_ph</code>)</h1>
+<h2 id="what-this-file-is">What this file is</h2>
+<p>This is the standard Siemens dual-echo 2D gradient-echo field map
+(<code>%SiemensSeq%\gre_field_mapping</code>,
+<code>SequenceName = *fm2d2</code>). The scanner subtracts the phase of
+the two echoes, which gives a <strong>phase-difference image</strong>
+proportional to the static field inhomogeneity (B0 off-resonance). It
+was acquired <strong>at the end of the session</strong>, after all fMRI
+runs.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Subject</th>
+<th>Series</th>
+<th>File</th>
+<th><code>ImageType</code></th>
+<th><code>BidsGuess</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>control01</td>
+<td>39</td>
+<td><code>gre_field_mapping_39_e2_ph.json</code></td>
+<td>P, PHASE</td>
+<td><code>fmap/_acq-fm2_phasediff</code></td>
+</tr>
+<tr>
+<td>control02</td>
+<td>23</td>
+<td><code>gre_field_mapping_23_e2_ph.json</code></td>
+<td>P, PHASE</td>
+<td><code>fmap/_acq-fm2_phasediff</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="acquisition-parameters-3">Acquisition parameters</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+<th>Unit</th>
+<th>Comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EchoTime1</code></td>
+<td>2.04</td>
+<td>ms</td>
+<td>First echo</td>
+</tr>
+<tr>
+<td><code>EchoTime2</code></td>
+<td>3.06</td>
+<td>ms</td>
+<td>Second echo</td>
+</tr>
+<tr>
+<td>ΔTE</td>
+<td><strong>1.02</strong></td>
+<td>ms</td>
+<td>Short ΔTE suited to 7 T (fewer phase wraps)</td>
+</tr>
+<tr>
+<td><code>RepetitionTime</code></td>
+<td>0.75</td>
+<td>s</td>
+<td></td>
+</tr>
+<tr>
+<td><code>FlipAngle</code></td>
+<td>30</td>
+<td>°</td>
+<td></td>
+</tr>
+<tr>
+<td><code>MRAcquisitionType</code></td>
+<td>2D</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>SliceThickness</code> / <code>SpacingBetweenSlices</code></td>
+<td>3 / 3.6</td>
+<td>mm</td>
+<td>0.6 mm gap</td>
+</tr>
+<tr>
+<td>Matrix</td>
+<td>80 × 80</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>PixelBandwidth</code></td>
+<td>615</td>
+<td>Hz/px</td>
+<td></td>
+</tr>
+<tr>
+<td><code>PhaseEncodingDirection</code></td>
+<td>j-</td>
+<td></td>
+<td>Not relevant for the phase-difference values</td>
+</tr>
+<tr>
+<td><code>ShimSetting</code></td>
+<td>identical to the fMRI runs</td>
+<td></td>
+<td>✓ the field map describes the same shim state as the EPIs</td>
+</tr>
+<tr>
+<td><code>SliceTiming</code></td>
+<td>present</td>
+<td></td>
+<td>2D multi-slice</td>
+</tr>
+</tbody>
+</table>
+<h2 id="missing-companion-files">Missing companion files</h2>
+<p>A BIDS <code>phasediff</code> field map normally ships with
+<strong><code>magnitude1</code> (and <code>magnitude2</code>)</strong>,
+which are used for brain masking and registration. Only the
+<code>_e2_ph</code> JSON is in <code>json_files/</code>. Check whether
+the magnitude NIfTIs (<code>gre_field_mapping_&lt;N-1&gt;_e1/e2</code>)
+were exported. If not, re-export them from DICOM, or use the 3DREAM FID
+image or EPI for masking.</p>
+<h2 id="use-in-preprocessing-and-analysis-4">Use in preprocessing and
+analysis</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Convert to field (Hz)</td>
+<td>Δf = Δφ / (2π · ΔTE), with Δφ in radians (dcm2niix phase is scaled
+to −4096…4095, so rescale to [−π, π] first)</td>
+</tr>
+<tr>
+<td>Fieldmap-based distortion correction of 3D-EPI</td>
+<td>Field (Hz) × <code>TotalReadoutTime</code>, or a voxel-shift map =
+field × EffectiveEchoSpacing × N_PE, along the EPI PE axis (j). Tools:
+FSL <code>fsl_prepare_fieldmap</code> + FUGUE, SPM FieldMap toolbox,
+fMRIPrep / SDCflows (automatic with BIDS <code>IntendedFor</code>)</td>
+</tr>
+<tr>
+<td>Alternative / comparison</td>
+<td>TOPUP with the AP/PA EPI pairs (<a
+href="#01_functional_3depi_fmri">01</a>) is usually more accurate per
+run, because this field map was acquired 10–50 min after the fMRI runs
+and the head may have moved since</td>
+</tr>
+<tr>
+<td>QA</td>
+<td>Inspect the field in the regions of interest (ventral temporal
+cortex, orbitofrontal) for strong off-resonance</td>
+</tr>
+<tr>
+<td>BIDS sidecar</td>
+<td>Keep <code>EchoTime1</code>, <code>EchoTime2</code>; add
+<code>IntendedFor</code> pointing to the func runs (or use
+<code>B0FieldIdentifier</code> / <code>B0FieldSource</code>)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="06_localizer" class="doc">
+<h1 id="localizer-localizer_1_i0000123">06: Localizer
+(<code>localizer_1_i0000{1,2,3}</code>)</h1>
+<h2 id="what-these-files-are-3">What these files are</h2>
+<p>These are the fast three-plane scout images acquired first in every
+session (series 1). The operator uses them to position the slabs of all
+later scans. They carry <strong>no analysis value</strong>: dcm2niix’s
+own <code>BidsGuess</code> is <code>discard</code>.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th><code>ImageOrientationText</code></th>
+<th><code>PhaseEncodingDirection</code></th>
+<th><code>AcquisitionTime</code> (sub-01)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>localizer_1_i00001.json</code></td>
+<td>Sag</td>
+<td>i</td>
+<td>13:31:10</td>
+</tr>
+<tr>
+<td><code>localizer_1_i00002.json</code></td>
+<td>Cor</td>
+<td>i</td>
+<td>13:31:19</td>
+</tr>
+<tr>
+<td><code>localizer_1_i00003.json</code></td>
+<td>Tra</td>
+<td>j-</td>
+<td>13:31:14</td>
+</tr>
+</tbody>
+</table>
+<h2 id="acquisition-parameters-4">Acquisition parameters</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sequence</td>
+<td><code>%SiemensSeq%\gre</code>, <code>*qfl2d1</code> (2D FLASH)</td>
+</tr>
+<tr>
+<td><code>EchoTime</code> / <code>RepetitionTime</code></td>
+<td>3.69 ms / 8.6 ms</td>
+</tr>
+<tr>
+<td><code>FlipAngle</code></td>
+<td>20°</td>
+</tr>
+<tr>
+<td><code>SliceThickness</code> / <code>SpacingBetweenSlices</code></td>
+<td>5 / 6 mm</td>
+</tr>
+<tr>
+<td><code>BaseResolution</code> / <code>ReconMatrixPE</code></td>
+<td>256 / 512 (<code>Interpolation2D = 1</code>, interpolated)</td>
+</tr>
+<tr>
+<td><code>NumberOfAverages</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>ReceiveCoilActiveElements</code></td>
+<td>HE1-4</td>
+</tr>
+</tbody>
+</table>
+<h2 id="use">Use</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Use</th>
+<th>Comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Analysis</td>
+<td>None. Exclude from BIDS (or keep under <code>sourcedata</code>)</td>
+</tr>
+<tr>
+<td>QA</td>
+<td>Only for checking head position or slab placement if a later scan
+looks wrongly positioned</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="07_json_field_glossary" class="doc">
+<h1 id="json-field-glossary">07: JSON field glossary</h1>
+<p>This glossary covers all 77 keys found across the 70 sidecars.
+<strong>N</strong> is the number of files that contain the key.
+<strong>Use</strong> rates how much each field matters for analysis: ★★★
+essential, ★★ useful, ★ documentation / QA only. Times are in seconds
+and angles in degrees, unless noted.</p>
+<h2 id="scanner-site-and-study">Scanner, site and study</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Key</th>
+<th>N</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Modality</code></td>
+<td>70</td>
+<td>Imaging modality</td>
+<td>MR</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>Manufacturer</code></td>
+<td>70</td>
+<td>Vendor</td>
+<td>Siemens</td>
+<td>★ (vendor-specific conventions)</td>
+</tr>
+<tr>
+<td><code>ManufacturersModelName</code></td>
+<td>70</td>
+<td>Scanner model</td>
+<td>Terra</td>
+<td>★ (gradient coefficient file for gradunwarp)</td>
+</tr>
+<tr>
+<td><code>MagneticFieldStrength</code></td>
+<td>70</td>
+<td>B0 (T)</td>
+<td>7</td>
+<td>★★</td>
+</tr>
+<tr>
+<td><code>ImagingFrequency</code></td>
+<td>70</td>
+<td>Larmor frequency (MHz)</td>
+<td>297.166</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>DeviceSerialNumber</code></td>
+<td>70</td>
+<td>Scanner serial</td>
+<td>79129</td>
+<td>★ (multi-scanner harmonisation)</td>
+</tr>
+<tr>
+<td><code>StationName</code></td>
+<td>70</td>
+<td>Console name</td>
+<td>AWP79129</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>SoftwareVersions</code></td>
+<td>70</td>
+<td>Scanner software</td>
+<td>syngo MR E12</td>
+<td>★ (methods section)</td>
+</tr>
+<tr>
+<td><code>ConsistencyInfo</code></td>
+<td>70</td>
+<td>Software build</td>
+<td>N4_VE12U_LATEST_20181126</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>InstitutionName</code> / <code>InstitutionAddress</code> /
+<code>InstitutionalDepartmentName</code></td>
+<td>70</td>
+<td>Site</td>
+<td>Erwin L. Hahn Institute, Essen</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>StudyDescription</code> /
+<code>ProcedureStepDescription</code></td>
+<td>70</td>
+<td>Study label on scanner</td>
+<td>Olympia^Pilot Test</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>BodyPart</code></td>
+<td>70</td>
+<td>Anatomy</td>
+<td>BRAIN</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>PatientPosition</code></td>
+<td>70</td>
+<td>Patient orientation in bore</td>
+<td>HFS</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>ConversionSoftware</code> /
+<code>ConversionSoftwareVersion</code></td>
+<td>70</td>
+<td>Converter</td>
+<td>dcm2niix v1.0.20260416</td>
+<td>★ (reproducibility)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="series-identification">Series identification</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Key</th>
+<th>N</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SeriesNumber</code></td>
+<td>70</td>
+<td>Order of series in session</td>
+<td>13</td>
+<td>★★★ (matching files, run order)</td>
+</tr>
+<tr>
+<td><code>SeriesDescription</code></td>
+<td>70</td>
+<td>Series label (can differ from protocol for derived images)</td>
+<td><code>..._E00_M</code>, <code>FAMap</code>,
+<code>..._INV1</code></td>
+<td>★★★</td>
+</tr>
+<tr>
+<td><code>ProtocolName</code></td>
+<td>70</td>
+<td>Protocol name on scanner</td>
+<td><code>3depi_fmri_VPF_AP_...</code></td>
+<td>★★★ (holds volume TR, PE direction)</td>
+</tr>
+<tr>
+<td><code>ImageType</code></td>
+<td>70</td>
+<td>DICOM image type tokens</td>
+<td>ORIGINAL/PRIMARY/M/ND/NORM/…</td>
+<td>★★★ (see table below)</td>
+</tr>
+<tr>
+<td><code>ImageComments</code></td>
+<td>56</td>
+<td>Free-text vendor comment</td>
+<td><code>STE</code>, <code>Flipangle Map; Mean: 38.9deg</code></td>
+<td>★★</td>
+</tr>
+<tr>
+<td><code>AcquisitionTime</code></td>
+<td>70</td>
+<td>Start time of acquisition (hh:mm:ss)</td>
+<td>13:56:01.505</td>
+<td>★★ (timeline, pairing with logs)</td>
+</tr>
+<tr>
+<td><code>AcquisitionNumber</code></td>
+<td>70</td>
+<td>Acquisition index within series</td>
+<td>1</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>BidsGuess</code></td>
+<td>18</td>
+<td>dcm2niix’s proposed BIDS datatype/entities</td>
+<td><code>fmap,_acq-fm2_phasediff</code></td>
+<td>★★ (absent for custom EPI)</td>
+</tr>
+<tr>
+<td><code>RawImage</code></td>
+<td>2</td>
+<td>Whether the image is raw (not derived)</td>
+<td>false (MP2RAGE UNI)</td>
+<td>★</td>
+</tr>
+</tbody>
+</table>
+<h3 id="imagetype-tokens"><code>ImageType</code> tokens</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Token</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ORIGINAL / DERIVED</td>
+<td>Acquired directly / computed from other images (e.g. MP2RAGE
+UNI)</td>
+</tr>
+<tr>
+<td>PRIMARY</td>
+<td>Primary image</td>
+</tr>
+<tr>
+<td>M / P</td>
+<td>Magnitude / Phase</td>
+</tr>
+<tr>
+<td>MAGNITUDE / PHASE</td>
+<td>Same, as long form</td>
+</tr>
+<tr>
+<td>ND</td>
+<td><strong>No distortion correction</strong> (no vendor
+gradient-nonlinearity correction)</td>
+</tr>
+<tr>
+<td>NORM</td>
+<td><strong>Prescan Normalize</strong> (receive-bias) filter
+applied</td>
+</tr>
+<tr>
+<td>MOSAIC</td>
+<td>Stored as Siemens mosaic (EPI)</td>
+</tr>
+<tr>
+<td>ECHO / 00 / COMBINED</td>
+<td>Echo index 00, coil/echo-combined image</td>
+</tr>
+<tr>
+<td>UNI</td>
+<td>MP2RAGE uniform image</td>
+</tr>
+<tr>
+<td>TXMAP / REFVOLTMAP</td>
+<td>3DREAM flip-angle map / reference-voltage map</td>
+</tr>
+<tr>
+<td>FLIP ANGLE MAP</td>
+<td>tfl_b1map flip-angle map</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sequence-and-contrast">Sequence and contrast</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Key</th>
+<th>N</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PulseSequenceDetails</code></td>
+<td>70</td>
+<td>Sequence source file (Siemens product or custom)</td>
+<td><code>%CustomerSeq%\dzne_3depi_fmri_VPF</code></td>
+<td>★★ (identifies the sequence)</td>
+</tr>
+<tr>
+<td><code>SequenceName</code></td>
+<td>70</td>
+<td>Internal sequence name/version</td>
+<td>v1.2.0, tfl3d1_16ns, *fm2d2</td>
+<td>★★</td>
+</tr>
+<tr>
+<td><code>WipMemBlock</code></td>
+<td>52</td>
+<td>Custom-sequence version string</td>
+<td><code>vx_ep3d 63110fe v1.2.0</code></td>
+<td>★ (methods)</td>
+</tr>
+<tr>
+<td><code>ScanningSequence</code></td>
+<td>70</td>
+<td>DICOM scanning sequence</td>
+<td>RM (research), GR, IR</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>SequenceVariant</code></td>
+<td>70</td>
+<td>Variant flags</td>
+<td>SK (segmented), SP (spoiled), MP (mag-prepared), OSP</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>ScanOptions</code></td>
+<td>42</td>
+<td>Options</td>
+<td>PFP (partial Fourier phase), WE (water excitation), IR</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>MRAcquisitionType</code></td>
+<td>70</td>
+<td>2D or 3D</td>
+<td>3D</td>
+<td>★★ (determines whether slice timing applies)</td>
+</tr>
+<tr>
+<td><code>EchoTime</code></td>
+<td>70</td>
+<td>TE (s)</td>
+<td>0.0236</td>
+<td>★★★ (BOLD sensitivity, fieldmaps, quantitative)</td>
+</tr>
+<tr>
+<td><code>EchoTime1</code> / <code>EchoTime2</code></td>
+<td>20</td>
+<td>TEs of dual-echo field map (s)</td>
+<td>0.00204 / 0.00306</td>
+<td>★★★ (fieldmap Hz conversion)</td>
+</tr>
+<tr>
+<td><code>EchoNumber</code></td>
+<td>18</td>
+<td>Echo index of this image</td>
+<td>1, 2</td>
+<td>★★</td>
+</tr>
+<tr>
+<td><code>RepetitionTime</code></td>
+<td>70</td>
+<td>TR (s). ⚠ for 3D-EPI it is the <strong>shot TR</strong>; for MP2RAGE
+the inversion TR</td>
+<td>0.0627 / 6</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td><code>InversionTime</code></td>
+<td>8</td>
+<td>TI (s)</td>
+<td>0.8, 2.75, 0.85</td>
+<td>★★★ (MP2RAGE T1 fit)</td>
+</tr>
+<tr>
+<td><code>FlipAngle</code></td>
+<td>68</td>
+<td>Nominal flip angle (°)</td>
+<td>14</td>
+<td>★★</td>
+</tr>
+<tr>
+<td><code>SpoilingState</code></td>
+<td>62</td>
+<td>RF/gradient spoiling on</td>
+<td>true</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>SAR</code></td>
+<td>70</td>
+<td>Specific absorption rate (W/kg)</td>
+<td>0.024</td>
+<td>★ (safety, protocol QA)</td>
+</tr>
+<tr>
+<td><code>NumberOfAverages</code></td>
+<td>6</td>
+<td>Averages</td>
+<td>2 (localizer)</td>
+<td>★</td>
+</tr>
+</tbody>
+</table>
+<h2 id="geometry-and-resolution">Geometry and resolution</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Key</th>
+<th>N</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SliceThickness</code></td>
+<td>70</td>
+<td>Slice / partition thickness (mm)</td>
+<td>0.9</td>
+<td>★★</td>
+</tr>
+<tr>
+<td><code>SpacingBetweenSlices</code></td>
+<td>48</td>
+<td>Centre-to-centre distance (mm); greater than thickness means
+gaps</td>
+<td>0.9, 3.6, 10</td>
+<td>★★</td>
+</tr>
+<tr>
+<td><code>BaseResolution</code></td>
+<td>70</td>
+<td>Readout matrix size</td>
+<td>182</td>
+<td>★★</td>
+</tr>
+<tr>
+<td><code>AcquisitionMatrixPE</code> / <code>ReconMatrixPE</code></td>
+<td>70</td>
+<td>Acquired / reconstructed PE matrix</td>
+<td>220 / 220</td>
+<td>★★★ (distortion-correction math)</td>
+</tr>
+<tr>
+<td><code>PhaseEncodingSteps</code></td>
+<td>70</td>
+<td>Number of PE lines actually acquired</td>
+<td>166</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>PercentPhaseFOV</code></td>
+<td>70</td>
+<td>Phase FOV as % of readout FOV</td>
+<td>120.879</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>PercentSampling</code></td>
+<td>70</td>
+<td>Phase resolution %</td>
+<td>100</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>PhaseResolution</code></td>
+<td>70</td>
+<td>Phase resolution fraction</td>
+<td>1</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>ImageOrientationPatientDICOM</code></td>
+<td>70</td>
+<td>Direction cosines of rows/columns</td>
+<td>[1,0,0, 0,0.868,-0.497]</td>
+<td>★★ (obliquity)</td>
+</tr>
+<tr>
+<td><code>ImageOrientationText</code></td>
+<td>70</td>
+<td>Human-readable orientation</td>
+<td>Tra&gt;Cor(-29.8)</td>
+<td>★★</td>
+</tr>
+<tr>
+<td><code>InPlanePhaseEncodingDirectionDICOM</code></td>
+<td>70</td>
+<td>PE axis: ROW (i) or COL (j)</td>
+<td>COL</td>
+<td>★★★ (if <code>PhaseEncodingDirection</code> is missing)</td>
+</tr>
+<tr>
+<td><code>PhaseEncodingDirection</code></td>
+<td>12</td>
+<td>BIDS PE axis <strong>with polarity</strong> (i, j, j-)</td>
+<td>j-</td>
+<td>★★★ (⚠ missing for all EPI files)</td>
+</tr>
+<tr>
+<td><code>TablePosition</code></td>
+<td>70</td>
+<td>Table offset (mm)</td>
+<td>[0,0,0]</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>Interpolation2D</code></td>
+<td>6</td>
+<td>In-plane interpolation on</td>
+<td>1</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>NonlinearGradientCorrection</code></td>
+<td>70</td>
+<td>Vendor gradient-nonlinearity correction applied</td>
+<td>false</td>
+<td>★★ (consider gradunwarp)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="readout-timing-distortion-correction">Readout timing (distortion
+correction)</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Key</th>
+<th>N</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EffectiveEchoSpacing</code></td>
+<td>36</td>
+<td>Echo spacing ÷ in-plane acceleration (s)</td>
+<td>0.000339745</td>
+<td>★★★ (fieldmap-based SDC)</td>
+</tr>
+<tr>
+<td><code>DerivedVendorReportedEchoSpacing</code></td>
+<td>36</td>
+<td>Physical echo spacing (s)</td>
+<td>0.00101924</td>
+<td>★★</td>
+</tr>
+<tr>
+<td><code>TotalReadoutTime</code></td>
+<td>36</td>
+<td>Effective readout duration (s)</td>
+<td>0.0744043</td>
+<td>★★★ (TOPUP acqparams)</td>
+</tr>
+<tr>
+<td><code>BandwidthPerPixelPhaseEncode</code></td>
+<td>36</td>
+<td>Bandwidth along PE (Hz/pixel)</td>
+<td>13.379</td>
+<td>★★ (expected displacement)</td>
+</tr>
+<tr>
+<td><code>PixelBandwidth</code></td>
+<td>70</td>
+<td>Readout bandwidth (Hz/pixel)</td>
+<td>1100</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>DwellTime</code></td>
+<td>70</td>
+<td>ADC sampling interval (s)</td>
+<td>2.5e-06</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>SliceTiming</code></td>
+<td>6</td>
+<td>Slice acquisition times (s), only for 2D</td>
+<td>localizer/fieldmap/tfl only</td>
+<td>★★★ for 2D BOLD; absent for 3D-EPI (correct)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="parallel-imaging-and-coil">Parallel imaging and coil</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Key</th>
+<th>N</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ParallelReductionFactorInPlane</code></td>
+<td>58</td>
+<td>In-plane acceleration (GRAPPA/SENSE)</td>
+<td>3</td>
+<td>★★ (noise, g-factor, methods)</td>
+</tr>
+<tr>
+<td><code>ParallelReductionFactorOutOfPlane</code></td>
+<td>52</td>
+<td>Through-plane acceleration (3D / CAIPI)</td>
+<td>2</td>
+<td>★★</td>
+</tr>
+<tr>
+<td><code>RefLinesPE</code></td>
+<td>58</td>
+<td>Autocalibration lines</td>
+<td>54</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>MatrixCoilMode</code></td>
+<td>34</td>
+<td>GRAPPA / SENSE</td>
+<td>GRAPPA</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>ReceiveCoilName</code></td>
+<td>70</td>
+<td>Coil</td>
+<td>1Tx32Rx_Head</td>
+<td>★★</td>
+</tr>
+<tr>
+<td><code>ReceiveCoilActiveElements</code> /
+<code>CoilString</code></td>
+<td>22 / 54</td>
+<td>Active elements</td>
+<td>A32, HE1-4</td>
+<td>★</td>
+</tr>
+<tr>
+<td><code>CoilCombinationMethod</code></td>
+<td>70</td>
+<td>Channel combination</td>
+<td>Sum of Squares / Adaptive Combine</td>
+<td>★★ (affects noise distribution, NORDIC)</td>
+</tr>
+<tr>
+<td><code>PartialFourier</code></td>
+<td>70</td>
+<td>Partial Fourier fraction</td>
+<td>0.75</td>
+<td>★★ (effective resolution / blurring)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="transmit-and-shim">Transmit and shim</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Key</th>
+<th>N</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TxRefAmp</code></td>
+<td>70</td>
+<td>Transmitter reference voltage (V)</td>
+<td>227.188</td>
+<td>★★ (B1 calibration; changes mark re-adjustment)</td>
+</tr>
+<tr>
+<td><code>ShimSetting</code></td>
+<td>70</td>
+<td>Shim currents (8 channels)</td>
+<td>[468,1435,-249,…]</td>
+<td>★★ (identical shim means the fieldmap is valid for the EPIs)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="08_preprocessing_and_qa_notes" class="doc">
+<h1 id="preprocessing-roadmap-bids-mapping-and-qa-flags">08:
+Preprocessing roadmap, BIDS mapping and QA flags</h1>
+<h2 id="how-each-file-type-feeds-the-pipeline">1. How each file type
+feeds the pipeline</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Pipeline stage</th>
+<th>Input files</th>
+<th>Key JSON fields</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. Exclude</td>
+<td><code>localizer_*</code></td>
+<td>–</td>
+<td><a href="#06_localizer">06</a></td>
+</tr>
+<tr>
+<td>1. BIDS conversion</td>
+<td>all</td>
+<td><code>SeriesNumber</code>, <code>ProtocolName</code>,
+<code>ImageType</code>, <code>BidsGuess</code></td>
+<td>Section 2 below</td>
+</tr>
+<tr>
+<td>2. Anatomy</td>
+<td>MP2RAGE INV1/INV2/UNI</td>
+<td><code>InversionTime</code>, <code>FlipAngle</code>,
+<code>RepetitionTime</code></td>
+<td>Background denoising, skull strip with INV2, segmentation / surfaces
+(FreeSurfer, Nighres). <a href="#03_anatomical_mp2rage">03</a></td>
+</tr>
+<tr>
+<td>3. B1+ correction (optional, for T1 or quantitative work)</td>
+<td>3DREAM FA map or tfl_b1map + MP2RAGE</td>
+<td><code>FlipAngle</code> (nominal), <code>ImageComments</code></td>
+<td><a href="#04_b1_transmit_maps">04</a></td>
+</tr>
+<tr>
+<td>4. Functional denoising</td>
+<td>fMRI magnitude <strong>+ phase</strong></td>
+<td><code>CoilCombinationMethod</code></td>
+<td>NORDIC on the complex data, before any interpolation</td>
+</tr>
+<tr>
+<td>5. Motion correction</td>
+<td>fMRI magnitude</td>
+<td>–</td>
+<td>Realign all runs to one reference</td>
+</tr>
+<tr>
+<td>6. Distortion correction</td>
+<td>AP + PA EPIs (TOPUP) <strong>or</strong> GRE fieldmap</td>
+<td><code>TotalReadoutTime</code>, <code>EffectiveEchoSpacing</code>, PE
+axis, <code>EchoTime1/2</code></td>
+<td><a href="#01_functional_3depi_fmri">01</a>, <a
+href="#05_b0_fieldmap">05</a></td>
+</tr>
+<tr>
+<td>7. Gradient nonlinearity (optional)</td>
+<td>all</td>
+<td><code>NonlinearGradientCorrection = false</code></td>
+<td>gradunwarp with the Terra coefficient file</td>
+</tr>
+<tr>
+<td>8. Coregistration</td>
+<td>mean EPI → IR-EPI T1w → MP2RAGE UNI</td>
+<td>–</td>
+<td><a href="#02_epi_t1w_inversion_recovery">02</a></td>
+</tr>
+<tr>
+<td>9. Slice timing</td>
+<td>–</td>
+<td><code>MRAcquisitionType = 3D</code></td>
+<td><strong>Skip</strong> (3D-EPI)</td>
+</tr>
+<tr>
+<td>10. First-level GLM</td>
+<td>preprocessed BOLD</td>
+<td><strong>TR = 3.762 s</strong></td>
+<td>Use the volume TR from the protocol name</td>
+</tr>
+</tbody>
+</table>
+<h2 id="suggested-bids-mapping">2. Suggested BIDS mapping</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Source (series, sub-control01)</th>
+<th>BIDS target (example)</th>
+<th>Sidecar fields to add or fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MP2RAGE_..._4</code></td>
+<td><code>anat/sub-control01_inv-1_MP2RAGE.nii.gz</code></td>
+<td><code>RepetitionTimePreparation: 6</code>, <code>NumberShots</code>,
+<code>RepetitionTimeExcitation</code></td>
+</tr>
+<tr>
+<td><code>MP2RAGE_..._5</code></td>
+<td><code>anat/sub-control01_inv-2_MP2RAGE.nii.gz</code></td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>MP2RAGE_..._6</code></td>
+<td><code>anat/sub-control01_UNIT1.nii.gz</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>VPF_3depi_IR_T1w_p9mm_7/8</code></td>
+<td><code>anat/sub-control01_acq-epiIR_inv-1_part-{mag,phase}_T1w</code>
+(non-standard; or keep in <code>sourcedata</code>)</td>
+<td><code>PhaseEncodingDirection</code></td>
+</tr>
+<tr>
+<td><code>VPF_3depi_IR_T1w_p9mm_9/10</code></td>
+<td><code>anat/sub-control01_acq-epiIR_inv-2_part-{mag,phase}_T1w</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>3depi_fmri_VPF_AP_&lt;N&gt;</code> /
+<code>_&lt;N+1&gt;_ph</code></td>
+<td><code>func/sub-control01_task-&lt;name&gt;_dir-AP_run-&lt;k&gt;_part-{mag,phase}_bold</code></td>
+<td><strong><code>RepetitionTime: 3.762</code></strong>,
+<strong><code>TaskName</code></strong>,
+<strong><code>PhaseEncodingDirection: j-</code></strong> (verify)</td>
+</tr>
+<tr>
+<td><code>3depi_fmri_VPF_PA_&lt;N&gt;</code></td>
+<td><code>fmap/sub-control01_dir-PA_run-&lt;k&gt;_epi</code>
+(magnitude)</td>
+<td><code>PhaseEncodingDirection: j</code> (verify),
+<code>IntendedFor</code> / <code>B0FieldIdentifier</code>,
+<code>TotalReadoutTime</code></td>
+</tr>
+<tr>
+<td><code>gre_field_mapping_39_e2_ph</code></td>
+<td><code>fmap/sub-control01_phasediff</code></td>
+<td><code>EchoTime1/2</code> (present), <code>IntendedFor</code>; ⚠
+magnitude1/2 missing</td>
+</tr>
+<tr>
+<td><code>tfl_b1map_2/3</code></td>
+<td><code>fmap/sub-control01_acq-anat_TB1TFL</code>,
+<code>_acq-famp_TB1TFL</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>3Dream_B1_tra_*</code> / <code>_sag_*</code></td>
+<td><code>fmap/sub-control01_acq-{tra,sag}_echo-{1,2}_TB1DREAM</code>;
+FA/RefVolt maps → <code>derivatives</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>localizer_*</code></td>
+<td>not converted</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="qa-flags-found-in-the-metadata">3. QA flags found in the
+metadata</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>Severity</th>
+<th>Issue</th>
+<th>Files affected</th>
+<th>Why it matters</th>
+<th>Suggested action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>🔴 High</td>
+<td><strong><code>RepetitionTime</code> = 0.0627 s</strong> in all
+3D-EPI JSONs (shot TR); the volume TR is 3.762 s</td>
+<td>all <code>3depi_fmri_*</code>, <code>VPF_3depi_IR_*</code></td>
+<td>Tools reading the JSON or NIfTI <code>pixdim[4]</code> will use the
+wrong TR, so the GLM, filtering and fMRIPrep would all be wrong</td>
+<td>Overwrite <code>RepetitionTime: 3.762</code> in the BIDS func JSONs;
+check NIfTI <code>pixdim[4]</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>🔴 High</td>
+<td><strong><code>PhaseEncodingDirection</code> missing</strong> for all
+EPIs</td>
+<td>all 3D-EPI files</td>
+<td>TOPUP, fMRIPrep and SDCflows need the PE polarity</td>
+<td>Add <code>j-</code> (AP) / <code>j</code> (PA) and verify
+visually</td>
+</tr>
+<tr>
+<td>3</td>
+<td>🟠 Medium</td>
+<td><strong>Prescan Normalize (<code>NORM</code>) applied
+inconsistently</strong> across runs</td>
+<td>sub-01 AP 13, 25, 29 and PA 19 have NORM, the others do not; sub-02
+AP 13, 15 have NORM, PA 11 does not; IR-EPI sub-02 series 7 has none,
+series 9 has it</td>
+<td>Different intensity bias fields between runs, and between AP and PA
+pairs used in TOPUP. This affects mean images, tSNR maps, and
+percent-signal change if not normalised per run</td>
+<td>Bias-field correct each run (N4) before TOPUP / registration; scale
+percent signal change per run; set the protocol consistently for future
+sessions</td>
+</tr>
+<tr>
+<td>4</td>
+<td>🟠 Medium</td>
+<td><strong>Short AP runs</strong> in sub-control01: series 21 (≤ 55 s)
+and 23 (≤ 3 min 52 s)</td>
+<td>sub-01 series 21–24</td>
+<td>Probably aborted or restarted runs</td>
+<td>Check volume counts in NIfTI and the scan log; exclude or label as
+incomplete</td>
+</tr>
+<tr>
+<td>5</td>
+<td>🟠 Medium</td>
+<td><strong>Field-map magnitude images missing</strong></td>
+<td>both <code>gre_field_mapping_*</code></td>
+<td>BIDS <code>phasediff</code> needs <code>magnitude1</code>, and
+masking or registration of the fieldmap needs a magnitude image</td>
+<td>Look in <code>data/</code> / re-export from DICOM</td>
+</tr>
+<tr>
+<td>6</td>
+<td>🟡 Low</td>
+<td><strong>TxRefAmp changed</strong> 227.188 → 229.988 V before sub-01
+series 31</td>
+<td>sub-01 series 31–39</td>
+<td>Slightly different flip angles in the last run; the B1 maps (3DREAM)
+reflect the new calibration, but MP2RAGE was acquired with the old
+one</td>
+<td>Note in the methods; when B1-correcting MP2RAGE, scale the map by
+227.188/229.988</td>
+</tr>
+<tr>
+<td>7</td>
+<td>🟡 Low</td>
+<td><strong>tfl_b1map acquired with a different shim</strong> than all
+later series</td>
+<td>tfl_b1map in both subjects</td>
+<td>Irrelevant for B1 values, but its geometry and distortions differ
+slightly</td>
+<td>Prefer 3DREAM for B1 correction</td>
+</tr>
+<tr>
+<td>8</td>
+<td>🟡 Low</td>
+<td>Field map acquired 10–50 min after the fMRI runs</td>
+<td>both subjects</td>
+<td>Head motion between them reduces fieldmap accuracy</td>
+<td>Prefer per-run TOPUP with the PA references</td>
+</tr>
+<tr>
+<td>9</td>
+<td>🟡 Low</td>
+<td>No vendor gradient-nonlinearity correction (<code>ND</code>,
+<code>NonlinearGradientCorrection=false</code>)</td>
+<td>all</td>
+<td>Geometric error grows with distance from isocentre; matters at
+sub-mm resolution</td>
+<td>Apply gradunwarp if precise anatomy–function alignment is
+needed</td>
+</tr>
+<tr>
+<td>10</td>
+<td>ℹ️ Info</td>
+<td>MP2RAGE “fatnavs” images are online reconstructions</td>
+<td>MP2RAGE</td>
+<td>No FatNav motion correction applied</td>
+<td>Retrospective correction needs raw data</td>
+</tr>
+<tr>
+<td>11</td>
+<td>ℹ️ Info</td>
+<td>Number of fMRI runs differs between subjects (7 AP/4 PA vs 2 AP/1
+PA)</td>
+<td>sub-01 vs sub-02</td>
+<td>Unbalanced data between pilots</td>
+<td>Expected for pilots; document the design per subject</td>
+</tr>
+<tr>
+<td>12</td>
+<td>ℹ️ Info</td>
+<td>Slab orientation differs: Tra&gt;Cor −29.8° (sub-01) vs −36.9°
+(sub-02)</td>
+<td>fMRI, IR-EPI</td>
+<td>Normal per-subject planning; the coverage differs</td>
+<td>Check slab coverage of the ROIs per subject</td>
+</tr>
+</tbody>
+</table>
+<h2 id="topup-fieldmap-parameter-cheat-sheet">4. TOPUP / fieldmap
+parameter cheat-sheet</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TotalReadoutTime</code> (all 3D-EPI)</td>
+<td>0.0744043 s</td>
+</tr>
+<tr>
+<td><code>EffectiveEchoSpacing</code></td>
+<td>0.000339745 s</td>
+</tr>
+<tr>
+<td>PE axis</td>
+<td>j (columns)</td>
+</tr>
+<tr>
+<td><code>acqparams.txt</code> AP row</td>
+<td><code>0 -1 0 0.0744043</code></td>
+</tr>
+<tr>
+<td><code>acqparams.txt</code> PA row</td>
+<td><code>0 1 0 0.0744043</code></td>
+</tr>
+<tr>
+<td>Field map ΔTE</td>
+<td>1.02 ms (TE1 2.04, TE2 3.06)</td>
+</tr>
+<tr>
+<td>Volume TR</td>
+<td>3.762 s</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>
